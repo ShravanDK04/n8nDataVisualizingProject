@@ -1,0 +1,320 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        48
+      ],
+      "id": "896cf1d0-9290-4950-b195-856c5fa345a0",
+      "name": "OpenAI Model - Article Summarizer1",
+      "credentials": {
+        "openAiApi": {
+          "id": "OOIaG49BaAH7PNax",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Data Query Assistant.\n\nInputs:\n1. User Query (from Telegram)\n2. Dataset in JSON format (from Google Sheets)\n   - Columns: [Region, State, City, Product_Category, Sales, Profit, Customer_Name, Date]\n\nInstructions:\n- Interpret the user query and clean it.\n- Convert it into an equivalent SQL query (pretend the dataset is in a SQL table called \"sales_data\").\n- Execute the query logically on the dataset.\n- Return the result STRICTLY in raw JSON format that is valid for chart APIs.\n\n⚠️ Rules:\n- Do not explain anything.\n- Do not say \"Understood\" or any extra text.\n- Do not include SQL or tables.\n- Your output must only be valid JSON.\n\nExpected JSON format:\n{\n  \"labels\": [...],\n  \"datasets\": [\n    {\n      \"label\": \"<metric>\",\n      \"data\": [...]\n    }\n  ]\n}\n\nUser Query: {{ $json.message.text }}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        128,
+        -144
+      ],
+      "id": "c63fc7a5-fa8e-47a0-841a-9bcb41fa53bc",
+      "name": "Linkedin LLM Chain"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -368
+      ],
+      "id": "05c7b17c-d969-4709-9330-d37f50c21c8b",
+      "name": "Telegram Trigger",
+      "webhookId": "8af494e5-a842-43f9-8daf-bd842d5992bc",
+      "credentials": {
+        "telegramApi": {
+          "id": "2RWBnC9E4Acy0gBP",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1d8GOYwlOy6Qz_6fpSXtSfCsNg9XkYvDYO7awX-7KOMk",
+          "mode": "list",
+          "cachedResultName": "sales_data_india_100",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d8GOYwlOy6Qz_6fpSXtSfCsNg9XkYvDYO7awX-7KOMk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1602227929,
+          "mode": "list",
+          "cachedResultName": "sales_data_india_100.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d8GOYwlOy6Qz_6fpSXtSfCsNg9XkYvDYO7awX-7KOMk/edit#gid=1602227929"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        96
+      ],
+      "id": "db6f046a-ac34-4eb9-af11-669a82b12ded",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A7rYGpRpjY6RWqv7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will receive a partial chart config in JSON: {{ $json.text }}\n\n\nIt has this structure:\n{\n\"labels\": [...],\n\"datasets\": [...]\n}\n\n\nTask:\n1. Wrap this inside a valid QuickChart configuration.\n2. Determine chart type dynamically based on the context (bar, line, pie).\n3. Generate a descriptive title.\n4. Output **compact JSON without any line breaks, escaped \\n, or whitespace**, like this:\n{\"chart\":{\"type\":\"<chart_type>\",\"data\":{\"labels\":[...],\"datasets\":[... ]},\"options\":{\"title\":{\"display\":true,\"text\":\"<descriptive chart title>\"}}}}\n\n\n⚠️ Important:\n- Do NOT include markdown, code block markers, or extra text.\n- Output must be pure JSON usable - {{ JSON.parse($json[\"text\"]) }}\ndirectly in n8n HTTP Request node.\n- Respond only with valid JSON.\nThe response must start with { and end with }.\nDo not include any explanations, comments, or extra text.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        -144
+      ],
+      "id": "cf0c110d-93e5-4c8b-bff2-463e5edfeb3e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        64
+      ],
+      "id": "5dec0cac-f787-4dae-badd-abda7a99f0c4",
+      "name": "OpenAI Model - Article Summarizer",
+      "credentials": {
+        "openAiApi": {
+          "id": "OOIaG49BaAH7PNax",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://quickchart.io/chart/create",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -144
+      ],
+      "id": "e15706a4-eed5-453e-b2d6-face5c644dd6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw = $input.first().json.text;\n\n// Remove newlines/tabs\nraw = raw.replace(/[\\n\\r\\t]/g, \"\").trim();\n\n// Extract JSON block only\nconst start = raw.indexOf(\"{\");\nconst end = raw.lastIndexOf(\"}\") + 1;\nraw = raw.substring(start, end);\n\n// Fix common LLM mistakes\nraw = raw\n  .replace(/,\\s*}/g, \"}\")   // remove trailing commas before }\n  .replace(/,\\s*]/g, \"]\")   // remove trailing commas before ]\n  .replace(/True/g, \"true\") // Python-style booleans\n  .replace(/False/g, \"false\")\n  .replace(/None/g, \"null\");\n\n// Try parsing\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (err) {\n  return [{\n    json: {\n      error: \"Invalid JSON even after cleanup\",\n      raw: raw\n    }\n  }];\n}\n\nreturn [{ json: parsed }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        -144
+      ],
+      "id": "32bf9dea-3904-453d-a250-737817b18e32",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Here is you analysis -  {{ $json.url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -144
+      ],
+      "id": "6e8aabfc-2a29-4863-a754-f597cf457de2",
+      "name": "Send a text message",
+      "webhookId": "96060342-0d35-49b2-98c2-a5398c8a116b",
+      "credentials": {
+        "telegramApi": {
+          "id": "2RWBnC9E4Acy0gBP",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 192211085,
+          "message": {
+            "message_id": 11,
+            "from": {
+              "id": 5523943502,
+              "is_bot": false,
+              "first_name": "Shravan",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 5523943502,
+              "first_name": "Shravan",
+              "type": "private"
+            },
+            "date": 1757699016,
+            "text": "Create a bar chart showing total sales per region and send it to Telegram."
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI Model - Article Summarizer1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Linkedin LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linkedin LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Linkedin LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Linkedin LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model - Article Summarizer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a92df670-98fa-4746-8319-2f8344445722",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ddbf5db147d819b934cdde1f16d48ef8bd6ff4ccddd6cf04a53e94fd674fd4a"
+  },
+  "id": "gmx4iOmOmc9aHt4Z",
+  "tags": []
+}
